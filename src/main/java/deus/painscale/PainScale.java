@@ -7,6 +7,8 @@ import deus.painscale.entity.mob_skeleton_armored.MobSkeletonArmored;
 import deus.painscale.entity.mob_zombie_armored.MobPainScaleZombieArmored;
 import deus.painscale.gui.HudManager;
 import deus.painscale.gui.PainScaleOptions;
+import deus.painscale.health.PlayerHealthBackend;
+import deus.painscale.health.PlayerHealthBackends;
 import deus.painscale.item.PainScaleItems;
 import deus.painscale.mechanics.ArmorItemLookup;
 import deus.painscale.mechanics.ArmorSetCatalog;
@@ -37,8 +39,8 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 	public static TomlConfigHandler CFG;
 	private static final Toml TOML = new Toml("Customize your pain :)");
 	public static final RecipeNamespace PSDF = new RecipeNamespace();
-	private static boolean FlagIsCatalystPresent = false;
 	public static DifficultyConfig DIFFICULTY_CONFIG;
+	public static PlayerHealthBackend HEALTH_BACKEND;
 	public static ArmorSetCatalog<IArmorItem> ARMOR_SETS;
 
 	public static GameRuleBoolean DYNAMIC_DIFFICULTY = null;
@@ -48,15 +50,6 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 	public static GameRuleBoolean DAY_SURVIVED_MESSAGE = null;
 
 	public static IPainScaleSettings OPTIONS;
-
-	public static boolean isCatalystPresent() {
-		return FlagIsCatalystPresent;
-	}
-
-	public static void setIsCatalystPresent(boolean b) {
-		if (FlagIsCatalystPresent && !b) return;
-		FlagIsCatalystPresent = b;
-	}
 
 	static {
 
@@ -144,9 +137,9 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 
 		DIFFICULTY_CONFIG = DifficultyConfig.fromToml(PainScale.CFG);
 
-		setIsCatalystPresent(FabricLoader.getInstance().isModLoaded("catalyst-effects"));
-
-		if (isCatalystPresent()) LOGGER.warn("Catalyst effects is present.");
+		boolean catalystPresent = FabricLoader.getInstance().isModLoaded("catalyst-effects");
+		HEALTH_BACKEND = PlayerHealthBackends.select(catalystPresent);
+		if (catalystPresent) LOGGER.warn("Catalyst effects is present.");
 
 		PainScaleItems.init();
 		// CommandManager.registerCommand(new PainScaleCommand());

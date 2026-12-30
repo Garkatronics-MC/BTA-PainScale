@@ -24,7 +24,6 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 	@Unique int survivedDayCount = 0;
 	@Unique boolean isFirstTick = true;
 
-	@Unique private int maxHealth = 20; // ! Unused if catalyst-effects is present!.
 	@Unique int dayCountLastTick = -1; // Initialize to -1 to ensure first day is detected
 	@Unique private boolean killedBy = false;
 
@@ -95,56 +94,23 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"), remap = false)
 	public void modifiedAddAdditionalSaveData(CompoundTag tag, CallbackInfo ci) {
-		tag.putInt("PsDfMaxHealth", Math.max(maxHealth, 20));
+		tag.putInt("PsDfMaxHealth", Math.max(HEALTH_BACKEND.maxHealth((Player) (Object) this), 20));
 		tag.putInt("PsDfSurvivedDayCount", survivedDayCount);
 
-		/*
-		CompoundTag meleeTag = new CompoundTag();
-		meleeTag.putCompound("melee", playerManager.melee.getLevel().toTag());
-		tag.put("FactorMelee", meleeTag);
-
-		CompoundTag distanceTag = new CompoundTag();
-		distanceTag.putCompound("distance", playerManager.distance.getLevel().toTag());
-		tag.put("FactorDistance", distanceTag);
-
-		CompoundTag survivalTag = new CompoundTag();
-		survivalTag.putCompound("survival", playerManager.survival.getLevel().toTag());
-		tag.put("FactorSurvival", survivalTag);
-		*/
 
 	}
 
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"), remap = false)
 	public void modifiedReadAdditionalSaveData(CompoundTag tag, CallbackInfo ci) {
-		maxHealth = Math.max(tag.getInteger("PsDfMaxHealth"), 20);
+		HEALTH_BACKEND.setMaxHealth((Player) (Object) this, Math.max(tag.getInteger("PsDfMaxHealth"), 20));
 		survivedDayCount = tag.getInteger("PsDfSurvivedDayCount");
-
 	}
 
 	@ModifyReturnValue(
 		method = "getMaxHealth", at = @At("RETURN"), remap = false)
 	private int modifyGetMaxHealth(int original) {
-		if (isCatalystPresent()) {
-			return original;
-		}
-		if (world.getGameRuleValue(MORE_HEARTS)) {
-			return Math.max(maxHealth, 20);
-		} else {
-			return 20;
-		}
-	}
-
-	@Override
-	public void ps$setMaxHealth(int value) {
-		if (isCatalystPresent()) {
-			LOGGER.warn("Don't use setMaxHealth if catalyst-effects is present!.");
-			return;
-		}
-		if (world.getGameRuleValue(MORE_HEARTS)) {
-			this.maxHealth = Math.max(value, 20);
-			setHealthRaw(Math.max(value, 20));
-		}
+		return HEALTH_BACKEND.maxHealth((Player) (Object) this);
 	}
 
 
