@@ -5,6 +5,8 @@ import deus.painscale.PainScale;
 import deus.painscale.api.IPainScaleMobMonster;
 import deus.painscale.api.IPainScalePlayer;
 import deus.painscale.api.IPainScaleSpawnerMobs;
+import deus.painscale.mobs.MobScaling;
+import deus.painscale.mobs.MobScalingPolicy;
 import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.monster.MobMonster;
 import net.minecraft.core.entity.player.Player;
@@ -12,14 +14,12 @@ import net.minecraft.core.world.SpawnerMobs;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.config.spawning.SpawnerConfig;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 import static deus.painscale.PainScale.DYNAMIC_DIFFICULTY;
 import static deus.painscale.PainScale.MP_NEARBY_PLAYER_AFFECTS;
@@ -43,62 +43,21 @@ public class SpawnerMobsMixin implements IPainScaleSpawnerMobs {
 	) {
 		if (!world.getGameRuleValue(DYNAMIC_DIFFICULTY)) return;
 
-		double averagePlayerLevelNearby = calculateAverageNearbyLevel(world.players);
-
-		if (mobToSpawn instanceof MobMonster) {
-			if (world.getGameRuleValue(MP_NEARBY_PLAYER_AFFECTS)) {
-				IPainScaleMobMonster mob = (IPainScaleMobMonster) mobToSpawn;
-				mob.ps$setAttackPowerMultiplier(PainScale.DIFFICULTY_CONFIG.attackMultiplierFor(averagePlayerLevelNearby));
-				mob.ps$setHealthMultiplier(PainScale.DIFFICULTY_CONFIG.healthMultiplierFor(averagePlayerLevelNearby));
-				mob.ps$setDfLevel((int) averagePlayerLevelNearby);
-			}
-			// PainScaleMod.LOGGER.error(String.valueOf(mob.ps$getAttackPower()));
-		}
-	}
-
-	@Unique
-	private static double calculateAverageNearbyLevel(List<Player> players) {
-		Set<Player> countedPlayers = new HashSet<>();
-
-		if (players.size() == 1) {
-			Player solo = players.get(0);
-			if (solo instanceof IPainScalePlayer) {
-				return ((IPainScalePlayer) solo).ps$getDifficultyProfile().globalLevel();
-			}
-			return 0.0;
-		}
-
-		for (Player player : players) {
-			for (Player other : players) {
-				if (player == other) continue;
-
-				double dx = player.x - other.x;
-				double dz = player.z - other.z;
-				double distanceSquared = dx * dx + dz * dz;
-
-				double radius = PainScale.DIFFICULTY_CONFIG.playerProximityRadius();
-				if (distanceSquared <= radius * radius) {
-					countedPlayers.add(player);
-					countedPlayers.add(other);
+		if (mobToSpawn instanceof MobMonster && world.getGameRuleValue(MP_NEARBY_PLAYER_AFFECTS)) {
+			List<MobScalingPolicy.PlayerSample> samples = new ArrayList<>();
+			if (world.players != null) {
+				for (Player player : world.players) {
+					if (player instanceof IPainScalePlayer painScalePlayer) {
+						samples.add(new MobScalingPolicy.PlayerSample(
+							player.x,
+							player.z,
+							painScalePlayer.ps$getDifficultyProfile().globalLevel()
+						));
+					}
 				}
 			}
+			MobScaling scaling = MobScalingPolicy.forNearbyPlayers(samples, PainScale.DIFFICULTY_CONFIG);
+			((IPainScaleMobMonster) mobToSpawn).ps$setScaling(scaling);
 		}
-
-		if (countedPlayers.isEmpty()) {
-			countedPlayers.addAll(players);
-		}
-
-		int totalLevel = 0;
-		int count = 0;
-
-		for (Player p : countedPlayers) {
-			if (p instanceof IPainScalePlayer) {
-				totalLevel += ((IPainScalePlayer) p).ps$getDifficultyProfile().globalLevel();
-				count++;
-			}
-		}
-
-		return count > 0 ? (double) totalLevel / count : 0.0;
 	}
-
 }

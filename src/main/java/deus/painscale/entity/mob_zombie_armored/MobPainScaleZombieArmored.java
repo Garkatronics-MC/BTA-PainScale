@@ -31,7 +31,7 @@ public class MobPainScaleZombieArmored extends MobZombieArmored implements IPain
 	public void spawnInit() {
 		IPainScaleMobMonster z2 = (IPainScaleMobMonster) this;
 
-		List<IArmorItem> set = ArmorSets.getRandomArmorSet(z2.ps$getDfLevel());
+		List<IArmorItem> set = ArmorSets.getRandomArmorSet(z2.ps$getScaling().dfLevel());
 
 		for (IArmorItem armor : set) {
 			if (armor == null) continue;
