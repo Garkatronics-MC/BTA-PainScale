@@ -97,7 +97,29 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 		tag.putInt("PsDfMaxHealth", Math.max(HEALTH_BACKEND.maxHealth((Player) (Object) this), 20));
 		tag.putInt("PsDfSurvivedDayCount", survivedDayCount);
 
+		DifficultyProfile.Snapshot snapshot = difficultyProfile.snapshot();
+		CompoundTag profileTag = new CompoundTag();
+		writeFactor(profileTag, "melee", snapshot.melee());
+		writeFactor(profileTag, "distance", snapshot.distance());
+		writeFactor(profileTag, "survival", snapshot.survival());
+		writeFactor(profileTag, "attack", snapshot.attack());
+		writeFactor(profileTag, "global", snapshot.global());
+		profileTag.putInt("globalBonusPoints", snapshot.globalBonusPoints());
+		tag.put("PsDifficultyProfile", profileTag);
+	}
 
+	@Unique
+	private static void writeFactor(CompoundTag tag, String prefix, DifficultyProfile.FactorSnapshot factor) {
+		tag.putInt(prefix + "Level", factor.level());
+		tag.putInt(prefix + "Points", factor.points());
+	}
+
+	@Unique
+	private static DifficultyProfile.FactorSnapshot readFactor(CompoundTag tag, String prefix) {
+		return new DifficultyProfile.FactorSnapshot(
+			tag.getInteger(prefix + "Level"),
+			tag.getInteger(prefix + "Points")
+		);
 	}
 
 
@@ -105,12 +127,24 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 	public void modifiedReadAdditionalSaveData(CompoundTag tag, CallbackInfo ci) {
 		HEALTH_BACKEND.setMaxHealth((Player) (Object) this, Math.max(tag.getInteger("PsDfMaxHealth"), 20));
 		survivedDayCount = tag.getInteger("PsDfSurvivedDayCount");
+
+		if (tag.containsKey("PsDifficultyProfile")) {
+			CompoundTag profileTag = tag.getCompound("PsDifficultyProfile");
+			difficultyProfile.restore(new DifficultyProfile.Snapshot(
+				readFactor(profileTag, "melee"),
+				readFactor(profileTag, "distance"),
+				readFactor(profileTag, "survival"),
+				readFactor(profileTag, "attack"),
+				readFactor(profileTag, "global"),
+				profileTag.getInteger("globalBonusPoints")
+			));
+		}
 	}
 
 	@ModifyReturnValue(
 		method = "getMaxHealth", at = @At("RETURN"), remap = false)
 	private int modifyGetMaxHealth(int original) {
-		return HEALTH_BACKEND.maxHealth((Player) (Object) this);
+		return HEALTH_BACKEND.maxHealth((Player) (Object) this, original);
 	}
 
 

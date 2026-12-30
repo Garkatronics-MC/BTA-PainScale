@@ -65,7 +65,10 @@ public class MobMonsterMixin extends MobPathfinder implements IPainScaleMobMonst
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"), remap = false)
 	public void modifiedAddAdditionalSaveData(CompoundTag tag, CallbackInfo ci) {
-		tag.put("PsScaling", scaling.toNbt());
+		CompoundTag scalingTag = scaling.toNbt();
+		tag.putInt("PsDfLevel", scalingTag.getInteger("PsDfLevel"));
+		tag.putDouble("PsDfAttackPowerMultiplier", scalingTag.getDouble("PsDfAttackPowerMultiplier"));
+		tag.putDouble("PsHealthMultiplier", scalingTag.getDouble("PsHealthMultiplier"));
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"), remap = false)

@@ -34,15 +34,13 @@ public class ArmorSetCatalog<T> {
 		this.random = random;
 		Map<Integer, List<List<String>>> defaults = readJson(openDefaultResource());
 		NavigableMap<Integer, List<ArmorSet<T>>> resolvedDefaults = resolve(defaults, itemLookup);
-		NavigableMap<Integer, List<ArmorSet<T>>> resolvedSets = resolvedDefaults;
+		NavigableMap<Integer, List<ArmorSet<T>>> resolvedSets = new TreeMap<>(resolvedDefaults);
 		if (Files.exists(configFile)) {
 			try (Reader reader = Files.newBufferedReader(configFile)) {
 				Map<Integer, List<List<String>>> overrides = new Gson().fromJson(reader, CONFIG_TYPE);
 				if (overrides != null) {
 					NavigableMap<Integer, List<ArmorSet<T>>> resolvedOverrides = resolve(overrides, itemLookup);
-					if (!resolvedOverrides.isEmpty()) {
-						resolvedSets = resolvedOverrides;
-					}
+					resolvedSets.putAll(resolvedOverrides);
 				}
 			} catch (IOException | RuntimeException e) {
 				LOGGER.warn("Failed to load armor set overrides from {}", configFile, e);
@@ -55,7 +53,8 @@ public class ArmorSetCatalog<T> {
 			throw new IllegalStateException("Armor sets contain no resolvable items");
 		}
 		this.sets = resolvedSets;
-		this.defaultSet = resolvedSets.firstEntry().getValue().get(0);
+		NavigableMap<Integer, List<ArmorSet<T>>> defaultSource = resolvedDefaults.isEmpty() ? resolvedSets : resolvedDefaults;
+		this.defaultSet = defaultSource.firstEntry().getValue().get(0);
 	}
 
 	public ArmorSet<T> pickForLevel(int level) {

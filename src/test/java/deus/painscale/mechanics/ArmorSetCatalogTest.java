@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
@@ -87,6 +88,20 @@ class ArmorSetCatalogTest {
 		for (int level : new int[]{0, 15, 30, 45, 60, 100}) {
 			assertEquals(first.pickForLevel(level), second.pickForLevel(level));
 		}
+	}
+
+	@Test
+	void userOverrideOverlaysDefaultsWithoutLosingUnspecifiedTiers() throws IOException {
+		Path config = tempDir.resolve("armor_sets.json");
+		Files.writeString(config, "{\"0\": [[\"custom\"]]}");
+		ArmorSetCatalog<String> catalog = new ArmorSetCatalog<>(
+			config,
+			id -> id.equals("custom") ? "CUSTOM" : id,
+			new Random(11)
+		);
+
+		assertEquals(List.of("CUSTOM"), catalog.pickForLevel(0).items());
+		assertTrue(catalog.pickForLevel(30).items().stream().anyMatch(item -> item.contains("iron")));
 	}
 
 	@Test

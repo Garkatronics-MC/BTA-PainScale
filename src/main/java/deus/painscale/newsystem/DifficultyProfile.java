@@ -13,6 +13,7 @@ public class DifficultyProfile {
 	private final FactorState survival = new FactorState(MAX_LEVEL, DIRECT_MAX_POINTS, 1, 1);
 	private final FactorState attack = new FactorState(MAX_LEVEL, COMPOSITE_MAX_POINTS, 1, 1);
 	private final FactorState global = new FactorState(MAX_LEVEL, COMPOSITE_MAX_POINTS, 1, 1);
+	private int globalBonusPoints = 0;
 	private boolean disposed = false;
 
 	public DifficultyProfile(DifficultyConfig config) {
@@ -33,7 +34,7 @@ public class DifficultyProfile {
 
 	public void onMonsterKilled() {
 		if (disposed) return;
-		melee.addPoints(config.pointsForMonsterKill(globalLevel()));
+		globalBonusPoints += config.pointsForMonsterKill(globalLevel());
 		recompute();
 	}
 
@@ -83,7 +84,8 @@ public class DifficultyProfile {
 			new FactorSnapshot(distance.level, distance.points),
 			new FactorSnapshot(survival.level, survival.points),
 			new FactorSnapshot(attack.level, attack.points),
-			new FactorSnapshot(global.level, global.points)
+			new FactorSnapshot(global.level, global.points),
+			globalBonusPoints
 		);
 	}
 
@@ -94,7 +96,7 @@ public class DifficultyProfile {
 		survival.restore(snapshot.survival());
 		attack.restore(snapshot.attack());
 		global.restore(snapshot.global());
-		recompute();
+		globalBonusPoints = Math.max(0, snapshot.globalBonusPoints());
 	}
 
 	public void dispose() {
@@ -110,6 +112,9 @@ public class DifficultyProfile {
 		attack.setFromPercentage(attackPercentage);
 		double globalPercentage = (attack.percentage() + survival.percentage()) / 2.0;
 		global.setFromPercentage(globalPercentage);
+		if (globalBonusPoints > 0) {
+			global.addPoints(globalBonusPoints);
+		}
 	}
 
 	public record FactorSnapshot(int level, int points) {
@@ -120,7 +125,8 @@ public class DifficultyProfile {
 		FactorSnapshot distance,
 		FactorSnapshot survival,
 		FactorSnapshot attack,
-		FactorSnapshot global
+		FactorSnapshot global,
+		int globalBonusPoints
 	) {
 	}
 

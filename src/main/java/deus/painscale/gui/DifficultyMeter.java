@@ -2,6 +2,7 @@ package deus.painscale.gui;
 
 import deus.painscale.PainScale;
 import deus.painscale.api.IPainScalePlayer;
+import deus.painscale.newsystem.DifficultyProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.hud.HudIngame;
@@ -56,7 +57,8 @@ public class DifficultyMeter extends HudComponentMovable {
 		long elapsed = currentTime - previousTime;
 
 		IPainScalePlayer player = (IPainScalePlayer) mc.thePlayer;
-		int difficulty = player.ps$getDifficultyProfile().globalPoints();
+		DifficultyProfile profile = player.ps$getDifficultyProfile();
+		int difficulty = profile.globalPoints();
 
 		if (difficulty != lastDifficulty) {
 			previousTime = System.currentTimeMillis();
@@ -71,7 +73,7 @@ public class DifficultyMeter extends HudComponentMovable {
 		int x = this.getLayout().getComponentX(this, xSizeScreen);
 		int y = this.getLayout().getComponentY(this, ySizeScreen);
 
-		renderBar(mc, gui, x + 2, y, player.ps$getDifficultyProfile().globalLevel(), player.ps$getDifficultyProfile().globalPoints(), partialTick);
+		renderBar(mc, gui, x + 2, y, profile.globalLevel(), profile.globalPoints(), partialTick);
 	}
 
 

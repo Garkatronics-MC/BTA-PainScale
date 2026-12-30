@@ -39,6 +39,17 @@ class DifficultyProfileTest {
 	}
 
 	@Test
+	void monsterKillsAdvanceGlobalDifficultyWithoutChangingMeleeProgress() {
+		DifficultyProfile profile = new DifficultyProfile(config(20, 1));
+		int meleePointsBefore = profile.meleePoints();
+
+		profile.onMonsterKilled();
+
+		assertEquals(meleePointsBefore, profile.meleePoints());
+		assertTrue(profile.globalPoints() > 1 || profile.globalLevel() > 1);
+	}
+
+	@Test
 	void pointsAreClampedAtMaximumLevelAndPoints() {
 		DifficultyProfile profile = new DifficultyProfile(config(20, 1_000_000));
 
@@ -56,6 +67,7 @@ class DifficultyProfileTest {
 		original.onDaySurvived();
 		original.onDaySurvived();
 		original.onMeleeHit();
+		original.onMonsterKilled();
 
 		DifficultyProfile.Snapshot snapshot = original.snapshot();
 		DifficultyProfile restored = new DifficultyProfile(config(20, 7));

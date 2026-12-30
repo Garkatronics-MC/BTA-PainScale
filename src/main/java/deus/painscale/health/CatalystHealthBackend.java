@@ -11,6 +11,11 @@ public class CatalystHealthBackend implements PlayerHealthBackend {
 	}
 
 	@Override
+	public int maxHealth(Player player, int original) {
+		return original;
+	}
+
+	@Override
 	public void setMaxHealth(Player player, int value) {
 		PainScale.LOGGER.warn("Don't use setMaxHealth if catalyst-effects is present!.");
 	}
