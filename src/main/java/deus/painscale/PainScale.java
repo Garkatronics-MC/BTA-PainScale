@@ -4,6 +4,7 @@ import deus.painscale.api.IPainScaleSettings;
 import deus.painscale.entity.mob_skeleton_armored.MobSkeletonArmored;
 import deus.painscale.entity.mob_zombie_armored.MobPainScaleZombieArmored;
 import deus.painscale.gui.HudManager;
+import deus.painscale.gui.PainScaleOptions;
 import deus.painscale.item.PainScaleItems;
 import deus.painscale.mechanics.ArmorSets;
 import deus.painscale.newsystem.DifficultySystem;
@@ -110,15 +111,16 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 
 		CFG = new TomlConfigHandler(MOD_ID, TOML);
 
-		DYNAMIC_DIFFICULTY = GameRules.register(new GameRuleBoolean("dynamicDifficulty", true));
-		MORE_HEARTS = GameRules.register(new GameRuleBoolean("moreHearts", true));
-		ARMORED_ZOMBIES_PLUS = GameRules.register(new GameRuleBoolean("armoredZombiesPlus", true));
-		MP_NEARBY_PLAYER_AFFECTS = GameRules.register(new GameRuleBoolean("mpNearbyPlayerAffects", true));
-		DAY_SURVIVED_MESSAGE = GameRules.register(new GameRuleBoolean("daySurvivedMessage", true));
+		DYNAMIC_DIFFICULTY = GameRules.register(new GameRuleBoolean("dynamicDifficulty", "gamerule.dynamic_difficulty", true));
+		MORE_HEARTS = GameRules.register(new GameRuleBoolean("moreHearts", "gamerule.more_hearts", true));
+		ARMORED_ZOMBIES_PLUS = GameRules.register(new GameRuleBoolean("armoredZombiesPlus", "gamerule.armored_zombies_plus", true));
+		MP_NEARBY_PLAYER_AFFECTS = GameRules.register(new GameRuleBoolean("mpNearbyPlayerAffects", "gamerule.mp_nearby_player_affects", true));
+		DAY_SURVIVED_MESSAGE = GameRules.register(new GameRuleBoolean("daySurvivedMessage", "gamerule.day_survived_message", true));
 	}
 
 	@Override
 	public void onInitialize() {
+		OPTIONS = new PainScaleOptions();
 
 		try {
 			File file = PainScale.CFG.getConfigFile();
@@ -187,8 +189,9 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 		PainScaleItems.init();
 		// CommandManager.registerCommand(new PainScaleCommand());
 
-		EntityHelper.createEntity(MobSkeletonArmored.class, NamespaceID.getPermanent(MOD_ID, "skeleton_armored"), "skeleton_armored");
-		EntityHelper.createEntity(MobPainScaleZombieArmored.class, NamespaceID.getPermanent(MOD_ID, "ps_zombie_armored"), "ps_zombie_armored");
+		EntityHelper entityHelper = new EntityHelper();
+		entityHelper.createEntity(MobSkeletonArmored.class, NamespaceID.getPermanent(MOD_ID, "skeleton_armored"), MobSkeletonArmored::new);
+		entityHelper.createEntity(MobPainScaleZombieArmored.class, NamespaceID.getPermanent(MOD_ID, "ps_zombie_armored"), MobPainScaleZombieArmored::new);
 
 
 		LOGGER.info("PainScale initialized.");
@@ -224,7 +227,6 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 		try {
 			if (TextureRegistry.guiSpriteAtlas != null) {
 				TextureRegistry.initializeAllFiles(MOD_ID, TextureRegistry.guiSpriteAtlas, true);
-				TextureRegistry.initializeAllFiles(MOD_ID, TextureRegistry.particleAtlas, true);
 			}
 		} catch (Throwable t) {
 			LOGGER.warn("PainScale: Skipping early texture initialization (will load later)", t);

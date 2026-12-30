@@ -6,7 +6,6 @@ import deus.painscale.newsystem.Level;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.hud.HudIngame;
-import net.minecraft.client.gui.hud.component.ComponentAnchor;
 import net.minecraft.client.gui.hud.component.HudComponentMovable;
 import net.minecraft.client.gui.hud.component.layout.Layout;
 import net.minecraft.client.gui.hud.component.layout.LayoutSnap;
@@ -29,7 +28,8 @@ public class DifficultyMeter extends HudComponentMovable {
 	}
 
 	@Override
-	public boolean isVisible(Minecraft mc) {
+	public boolean isVisible() {
+		Minecraft mc = Minecraft.getMinecraft();
 		return PainScale.OPTIONS.get_show_level().value && mc.thePlayer != null;
 	}
 
@@ -37,8 +37,8 @@ public class DifficultyMeter extends HudComponentMovable {
 
 
 		String text = level.getLevel() + " : " + level.getPoints();
-		int textWidth = mc.font.getStringWidth(text);
-		int textHeight = mc.font.fontHeight;
+		int textWidth = mc.font.stringWidth(text);
+		int textHeight = mc.font.getFont().fontHeight();
 		int textX = x + (width - textWidth) / 2;
 		int textY = y + (height - textHeight) / 2;
 		gui.drawStringNoShadow(mc.font, text, textX, textY, Color.WHITE.getRGB());
@@ -47,12 +47,8 @@ public class DifficultyMeter extends HudComponentMovable {
 
 
 	@Override
-	public int getAnchorY(ComponentAnchor anchor) {
-		return this.isVisible(Minecraft.getMinecraft()) ? super.getAnchorY(anchor) : 0;
-	}
-
-	@Override
-	public void render(Minecraft mc, HudIngame gui, int xSizeScreen, int ySizeScreen, float partialTick) {
+	public void render(HudIngame gui, int xSizeScreen, int ySizeScreen, float partialTick) {
+		Minecraft mc = Minecraft.getMinecraft();
 		if (mc.thePlayer == null) {
 			return;
 		}
@@ -73,17 +69,18 @@ public class DifficultyMeter extends HudComponentMovable {
 			return;
 		}
 
-		int x = this.getLayout().getComponentX(mc, this, xSizeScreen);
-		int y = this.getLayout().getComponentY(mc, this, ySizeScreen);
+		int x = this.getLayout().getComponentX(this, xSizeScreen);
+		int y = this.getLayout().getComponentY(this, ySizeScreen);
 
 		renderBar(mc, gui, x + 2, y, player.ps$getDifficultyLevel(), partialTick);
 	}
 
 
 	@Override
-	public void renderPreview(Minecraft mc, Gui gui, Layout layout, int xSizeScreen, int ySizeScreen) {
-		int x = layout.getComponentX(mc, this, xSizeScreen);
-		int y = layout.getComponentY(mc, this, ySizeScreen);
+	public void renderPreview(Gui gui, Layout layout, int xSizeScreen, int ySizeScreen) {
+		Minecraft mc = Minecraft.getMinecraft();
+		int x = layout.getComponentX(this, xSizeScreen);
+		int y = layout.getComponentY(this, ySizeScreen);
 		renderBar(mc, gui, x, y, new Level(100,0,100,0), 0.0f);
 	}
 

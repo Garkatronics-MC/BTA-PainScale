@@ -5,9 +5,10 @@ import net.minecraft.client.gui.hud.HudIngame;
 import net.minecraft.client.gui.hud.component.HudComponentHealthBar;
 import net.minecraft.client.gui.hud.component.HudComponentMovable;
 import net.minecraft.client.render.texture.stitcher.TextureRegistry;
-import net.minecraft.core.item.ItemBucketIceCream;
 import net.minecraft.core.item.ItemFood;
-import net.minecraft.core.player.gamemode.Gamemode;
+import net.minecraft.core.item.ItemStack;
+import net.minecraft.client.option.GameSettings;
+import net.minecraft.core.player.gamemode.Gamemodes;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -23,10 +24,11 @@ public class HudComponentHealthBarMixin {
 	private final Random random = new Random();
 
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true, remap = false)
-	public void render(Minecraft mc, HudIngame hud, int xSizeScreen, int ySizeScreen, float partialTick, CallbackInfo ci) {
+	public void render(HudIngame hud, int xSizeScreen, int ySizeScreen, float partialTick, CallbackInfo ci) {
+		Minecraft mc = Minecraft.getMinecraft();
 		HudComponentMovable self = (HudComponentMovable) (Object) this;
-		int x = self.getLayout().getComponentX(mc, self, xSizeScreen);
-		int y = self.getLayout().getComponentY(mc, self, ySizeScreen);
+		int x = self.getLayout().getComponentX(self, xSizeScreen);
+		int y = self.getLayout().getComponentY(self, ySizeScreen);
 		GL11.glColor4f(1.0F, 0.0F, 1.0F, 1.0F);
 		GL11.glDisable(3042);
 
@@ -40,7 +42,7 @@ public class HudComponentHealthBarMixin {
 		int prevHealth = mc.thePlayer.prevHealth;
 
 		this.random.setSeed((long) hud.updateCounter * 312871L);
-		boolean isHardcore = mc.thePlayer.getGamemode() == Gamemode.hardcore;
+		boolean isHardcore = mc.thePlayer.getGamemode() == Gamemodes.HARDCORE;
 
 		// First pass: Draw containers for the first row
 		for (int i = 0; i < Math.min(maxHealth, 10); ++i) {
@@ -93,13 +95,9 @@ public class HudComponentHealthBarMixin {
 			}
 
 			// Preview healing
-			if (mc.thePlayer.inventory.getCurrentItem() != null && (mc.thePlayer.inventory.getCurrentItem().getItem() instanceof ItemFood || mc.thePlayer.inventory.getCurrentItem().getItem() instanceof ItemBucketIceCream) && mc.gameSettings.foodHealthRegenOverlay.value) {
-				int healing;
-				if (mc.thePlayer.inventory.getCurrentItem().getItem() instanceof ItemFood) {
-					healing = ((ItemFood) mc.thePlayer.inventory.getCurrentItem().getItem()).getHealAmount();
-				} else {
-					healing = ((ItemBucketIceCream) mc.thePlayer.inventory.getCurrentItem().getItem()).getHealAmount();
-				}
+			ItemStack currentItem = mc.thePlayer.inventory.getCurrentItem();
+			if (currentItem != null && currentItem.getItem() instanceof ItemFood && GameSettings.FOOD_HEALTH_REGEN_OVERLAY.value) {
+				int healing = ((ItemFood) currentItem.getItem()).getHealAmount(currentItem);
 
 				if (i * 2 + 1 >= health) {
 					if (i * 2 + 1 == health) {

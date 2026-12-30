@@ -1,23 +1,17 @@
 package deus.painscale;
 
-import deus.painscale.entity.mob_skeleton_armored.MobRendererSkeletonArmored;
 import deus.painscale.entity.mob_skeleton_armored.MobSkeletonArmored;
 import deus.painscale.entity.mob_zombie_armored.MobPainScaleZombieArmored;
-import deus.painscale.entity.mob_zombie_armored.MobRendererPainScaleZombieArmored;
 import deus.painscale.item.PainScaleItems;
-import deus.painscale.mixin.IAEntityDispatcher;
-import net.minecraft.client.render.EntityRenderDispatcher;
+import net.minecraft.client.render.EntityRendererDispatcher;
 import net.minecraft.client.render.TileEntityRenderDispatcher;
 import net.minecraft.client.render.block.color.BlockColorDispatcher;
 import net.minecraft.client.render.block.model.BlockModelDispatcher;
-import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.MobRendererSkeleton;
+import net.minecraft.client.render.entity.MobRendererZombie;
 import net.minecraft.client.render.item.model.ItemModelDispatcher;
 import net.minecraft.client.render.item.model.ItemModelStandard;
-import net.minecraft.client.render.model.ModelSkeleton;
-import net.minecraft.client.render.model.ModelZombie;
 import net.minecraft.client.render.texture.stitcher.TextureRegistry;
-import net.minecraft.core.entity.Entity;
-import org.jetbrains.annotations.NotNull;
 import turniplabs.halplibe.helper.ModelHelper;
 import turniplabs.halplibe.util.ModelEntrypoint;
 
@@ -45,14 +39,22 @@ public class PainScaleModels implements ModelEntrypoint {
 //			});
 	}
 	@Override
-	public void initEntityModels(EntityRenderDispatcher dispatcher) {
-		addEntityModel(dispatcher, MobSkeletonArmored.class, new MobRendererSkeletonArmored(new ModelSkeleton(), 0.5F));
-		addEntityModel(dispatcher, MobPainScaleZombieArmored.class, new MobRendererPainScaleZombieArmored(new ModelZombie(), 0.5F));
+	public void initEntityModels(EntityRendererDispatcher dispatcher) {
+		MobRendererSkeleton skeletonRenderer = new MobRendererSkeleton(0.5F);
+		configureArmorModels(skeletonRenderer, "geometry.skeleton");
+		dispatcher.assignRenderer(MobSkeletonArmored.class, skeletonRenderer);
+
+		MobRendererZombie zombieRenderer = new MobRendererZombie(0.5F);
+		configureArmorModels(zombieRenderer, "geometry.zombie");
+		dispatcher.assignRenderer(MobPainScaleZombieArmored.class, zombieRenderer);
 	}
 
-	public void addEntityModel(EntityRenderDispatcher dispatcher, @NotNull Class<? extends Entity> clazz, EntityRenderer<?> renderer){
-		renderer.init(dispatcher);
-		((IAEntityDispatcher)dispatcher).getRenderers().put(clazz, renderer);
+	private static void configureArmorModels(net.minecraft.client.render.entity.EntityRenderer<?> renderer, String mainModel) {
+		renderer.setModel("main", mainModel, 0.0);
+		renderer.setModel("armor.boots", "geometry.humanoid.armor.boots", 1.0);
+		renderer.setModel("armor.leggings", "geometry.humanoid.armor.leggings", 0.5);
+		renderer.setModel("armor.chestplate", "geometry.humanoid.armor.chestplate", 1.0);
+		renderer.setModel("armor.helmet", "geometry.humanoid.armor.helmet", 1.0);
 	}
 
 	@Override

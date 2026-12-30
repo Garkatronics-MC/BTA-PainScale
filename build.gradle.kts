@@ -7,7 +7,7 @@ plugins {
     id("java")
 }
 
-val lwjglVersion = "3.3.4"
+val lwjglVersion = "3.3.3"
 
 val lwjglNatives = when {
     Os.isFamily(Os.FAMILY_UNIX) && !Os.isFamily(Os.FAMILY_MAC) -> "natives-linux"
@@ -106,21 +106,21 @@ dependencies {
 
     modImplementation("turniplabs:modmenu-bta:$mod_menu_version")
 
-    implementation("org.slf4j:slf4j-api:1.8.0-beta4")
-    implementation("org.apache.logging.log4j:log4j-slf4j18-impl:2.16.0")
+    implementation("org.slf4j:slf4j-api:2.0.17")
+    implementation("org.apache.logging.log4j:log4j-slf4j2-impl:2.20.0")
 
-    implementation("com.google.guava:guava:33.0.0-jre")
-    implementation("com.google.code.gson:gson:2.10.1")
+    implementation("com.google.guava:guava:33.5.0-jre")
+    implementation("com.google.code.gson:gson:2.13.2")
 
     val log4jVersion = "2.20.0"
     implementation("org.apache.logging.log4j:log4j-core:$log4jVersion")
     implementation("org.apache.logging.log4j:log4j-api:$log4jVersion")
     implementation("org.apache.logging.log4j:log4j-1.2-api:$log4jVersion")
 
-    implementation("org.apache.commons:commons-lang3:3.12.0")
-    include("org.apache.commons:commons-lang3:3.12.0")
+    implementation("org.apache.commons:commons-lang3:3.20.0")
+    include("org.apache.commons:commons-lang3:3.20.0")
 
-    modImplementation("com.github.Better-than-Adventure:legacy-lwjgl3:1.0.5")
+    modImplementation("com.github.Better-than-Adventure:legacy-lwjgl3:1.0.6")
     implementation(platform("org.lwjgl:lwjgl-bom:$lwjglVersion"))
 
     runtimeOnly("org.lwjgl:lwjgl::$lwjglNatives")
@@ -139,13 +139,13 @@ dependencies {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_16
-    targetCompatibility = JavaVersion.VERSION_16
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
 }
 
 tasks.compileJava {
-    options.release.set(16)
+    options.release.set(17)
 }
 
 tasks.jar {

@@ -7,6 +7,7 @@ import deus.painscale.api.IPainScaleMobMonster;
 import deus.painscale.mechanics.ArmorSets;
 import deus.painscale.mobstuff.containers.MobContainerInventory;
 import net.minecraft.core.entity.monster.MobZombieArmored;
+import net.minecraft.core.enums.HumanArmorShape;
 import net.minecraft.core.item.IArmorItem;
 import net.minecraft.core.item.Item;
 import net.minecraft.core.item.ItemArmor;
@@ -35,7 +36,7 @@ public class MobPainScaleZombieArmored extends MobZombieArmored implements IPain
 		for (IArmorItem armor : set) {
 			if (armor == null) continue;
 			Item item = armor.asItem();
-			int slot = ((ItemArmor) item).getArmorPiece();
+			int slot = ((ItemArmor) item).getArmorShape().getSlotIndex();
 			inventory.armorInventory[slot] = new ItemStack((Item) armor);
 		}
 	}
@@ -58,6 +59,16 @@ public class MobPainScaleZombieArmored extends MobZombieArmored implements IPain
 	@Override
 	public MobContainerInventory ps$getInv() {
 		return inventory;
+	}
+
+	@Override
+	public ItemStack getItemInArmorSlot(HumanArmorShape shape) {
+		return inventory.armorInventory[shape.getSlotIndex()];
+	}
+
+	@Override
+	public void setItemInArmorSlot(HumanArmorShape shape, ItemStack stack) {
+		inventory.armorInventory[shape.getSlotIndex()] = stack;
 	}
 
 	@Override

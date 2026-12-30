@@ -14,9 +14,7 @@
     "player.PlayerMixin"
   ],
   "client": [
-    "GameSettingsMixin",
     "HudComponentHealthBarMixin",
-    "IAEntityDispatcher",
     "MinecraftMixin",
     "OptionsPagesMixin"
   ],

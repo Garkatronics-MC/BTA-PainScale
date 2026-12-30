@@ -104,7 +104,7 @@ public class MobContainerInventory implements Container {
 	}
 
 	@Override
-	public void sortContainer() {
+	public void sort() {
 		InventorySorter.sortInventory(this.mainInventory, 9, this.mainInventory.length - 1);
 	}
 
@@ -132,7 +132,7 @@ public class MobContainerInventory implements Container {
 			ItemStack itemStack = this.armorInventory[i];
 			if (itemStack != null && itemStack.getItem() instanceof IArmorItem) {
 				IArmorItem armor = (IArmorItem)itemStack.getItem();
-				if (armor.getArmorPiece() == i) {
+				if (armor.getArmorShape().getSlotIndex() == i) {
 					ArmorMaterial material = armor.getArmorMaterial();
 					if (material != null) {
 						protectionPercentage += material.getProtection(damageType) * armor.getArmorPieceProtectionPercentage();
