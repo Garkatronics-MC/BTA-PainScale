@@ -1,87 +1,28 @@
 package deus.painscale.entity.mob_skeleton_armored;
 
-import com.mojang.nbt.tags.CompoundTag;
-import com.mojang.nbt.tags.ListTag;
-import deus.painscale.api.IPainScaleMobInventory;
-import deus.painscale.api.IPainScaleMobMonster;
 import deus.painscale.PainScale;
+import deus.painscale.api.IPainScaleMobMonster;
 import deus.painscale.mechanics.ArmorSet;
-import deus.painscale.mobstuff.containers.MobContainerInventory;
 import net.minecraft.core.entity.monster.MobSkeleton;
 import net.minecraft.core.enums.HumanArmorShape;
 import net.minecraft.core.item.IArmorItem;
-import net.minecraft.core.item.Item;
-import net.minecraft.core.item.ItemArmor;
 import net.minecraft.core.item.ItemStack;
-import net.minecraft.core.util.helper.DamageType;
 import net.minecraft.core.world.World;
-import org.jetbrains.annotations.NotNull;
 
-
-public class MobSkeletonArmored extends MobSkeleton implements IPainScaleMobInventory {
-
-	public MobContainerInventory inventory;
+public class MobSkeletonArmored extends MobSkeleton {
 
 	public MobSkeletonArmored(World world) {
 		super(world);
-		inventory = new MobContainerInventory(this);
 	}
 
 	@Override
 	public void spawnInit() {
-		IPainScaleMobMonster z2 = (IPainScaleMobMonster) this;
-
-		ArmorSet<IArmorItem> set = PainScale.ARMOR_SETS.pickForLevel(z2.ps$getScaling().dfLevel());
-
+		super.spawnInit();
+		IPainScaleMobMonster mob = (IPainScaleMobMonster) this;
+		ArmorSet<IArmorItem> set = PainScale.ARMOR_SETS.pickForLevel(mob.ps$getScaling().dfLevel());
 		for (IArmorItem armor : set.items()) {
-			Item item = armor.asItem();
-			int slot = ((ItemArmor) item).getArmorShape().getSlotIndex();
-			inventory.armorInventory[slot] = new ItemStack((Item) armor);
+			HumanArmorShape shape = (HumanArmorShape) armor.getArmorShape();
+			setItemInArmorSlot(shape, new ItemStack(armor.asItem()));
 		}
-	}
-
-	@Override
-	public void addAdditionalSaveData(@NotNull CompoundTag tag) {
-		super.addAdditionalSaveData(tag);
-		tag.put("Inventory", this.inventory.writeToNBT(new ListTag()));
-	}
-
-	@Override
-	public void readAdditionalSaveData(@NotNull CompoundTag tag) {
-		super.readAdditionalSaveData(tag);
-		ListTag nbttaglist = tag.getList("Inventory");
-		this.inventory.readFromNBT(nbttaglist);
-	}
-
-	@Override
-	public MobContainerInventory ps$getInv() {
-		return inventory;
-	}
-
-	@Override
-	public ItemStack getItemInArmorSlot(HumanArmorShape shape) {
-		return inventory.armorInventory[shape.getSlotIndex()];
-	}
-
-	@Override
-	public void setItemInArmorSlot(HumanArmorShape shape, ItemStack stack) {
-		inventory.armorInventory[shape.getSlotIndex()] = stack;
-	}
-
-	@Override
-	protected void damageEntity(int damage, DamageType damageType) {
-		float protection = 1.0F - this.inventory.getTotalProtectionAmount(damageType);
-		protection = Math.max(protection, 0.01F);
-		double d = (double)((float)damage * protection);
-		int newDamage = (int)((double)this.random.nextFloat() > 0.5 ? Math.floor(d) : Math.ceil(d));
-		int preventedDamage = damage - newDamage;
-		if (damageType != null && damageType.shouldDamageArmor()) {
-			int armorDamage = (int)Math.ceil((double)preventedDamage / 4.0);
-			this.inventory.damageArmor(armorDamage);
-
-		}
-
-
-		super.damageEntity(newDamage, damageType);
 	}
 }
