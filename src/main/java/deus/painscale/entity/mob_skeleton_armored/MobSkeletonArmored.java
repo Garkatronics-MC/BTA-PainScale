@@ -4,7 +4,8 @@ import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.ListTag;
 import deus.painscale.api.IPainScaleMobInventory;
 import deus.painscale.api.IPainScaleMobMonster;
-import deus.painscale.mechanics.ArmorSets;
+import deus.painscale.PainScale;
+import deus.painscale.mechanics.ArmorSet;
 import deus.painscale.mobstuff.containers.MobContainerInventory;
 import net.minecraft.core.entity.monster.MobSkeleton;
 import net.minecraft.core.enums.HumanArmorShape;
@@ -16,7 +17,6 @@ import net.minecraft.core.util.helper.DamageType;
 import net.minecraft.core.world.World;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 
 public class MobSkeletonArmored extends MobSkeleton implements IPainScaleMobInventory {
 
@@ -31,10 +31,9 @@ public class MobSkeletonArmored extends MobSkeleton implements IPainScaleMobInve
 	public void spawnInit() {
 		IPainScaleMobMonster z2 = (IPainScaleMobMonster) this;
 
-		List<IArmorItem> set = ArmorSets.getRandomArmorSet(z2.ps$getScaling().dfLevel());
+		ArmorSet<IArmorItem> set = PainScale.ARMOR_SETS.pickForLevel(z2.ps$getScaling().dfLevel());
 
-		for (IArmorItem armor : set) {
-			if (armor == null) continue;
+		for (IArmorItem armor : set.items()) {
 			Item item = armor.asItem();
 			int slot = ((ItemArmor) item).getArmorShape().getSlotIndex();
 			inventory.armorInventory[slot] = new ItemStack((Item) armor);

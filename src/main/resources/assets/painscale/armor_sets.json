@@ -1,0 +1,106 @@
+{
+  "0": [
+    [
+      "minecraft:item/armor_boots_leather",
+      "minecraft:item/armor_leggings_leather",
+      "minecraft:item/armor_chestplate_leather",
+      "minecraft:item/armor_helmet_leather"
+    ]
+  ],
+  "15": [
+    [
+      "minecraft:item/armor_boots_iron",
+      "minecraft:item/armor_leggings_iron",
+      "minecraft:item/armor_chestplate_leather",
+      "minecraft:item/armor_helmet_leather"
+    ],
+    [
+      "minecraft:item/armor_boots_leather",
+      "minecraft:item/armor_leggings_leather",
+      "minecraft:item/armor_chestplate_iron",
+      "minecraft:item/armor_helmet_iron"
+    ]
+  ],
+  "30": [
+    [
+      "minecraft:item/armor_boots_iron",
+      "minecraft:item/armor_leggings_iron",
+      "minecraft:item/armor_chestplate_iron",
+      "minecraft:item/armor_helmet_iron"
+    ]
+  ],
+  "45": [
+    [
+      "minecraft:item/armor_boots_iron",
+      "minecraft:item/armor_leggings_iron",
+      "minecraft:item/armor_chestplate_gold",
+      "minecraft:item/armor_helmet_gold"
+    ],
+    [
+      "minecraft:item/armor_boots_gold",
+      "minecraft:item/armor_leggings_gold",
+      "minecraft:item/armor_chestplate_iron",
+      "minecraft:item/armor_helmet_iron"
+    ]
+  ],
+  "50": [
+    [
+      "minecraft:item/armor_boots_gold",
+      "minecraft:item/armor_leggings_gold",
+      "minecraft:item/armor_chestplate_gold",
+      "minecraft:item/armor_helmet_gold"
+    ]
+  ],
+  "55": [
+    [
+      "minecraft:item/armor_boots_gold",
+      "minecraft:item/armor_leggings_gold",
+      "minecraft:item/armor_chestplate_diamond",
+      "minecraft:item/armor_helmet_diamond"
+    ],
+    [
+      "minecraft:item/armor_boots_diamond",
+      "minecraft:item/armor_leggings_diamond",
+      "minecraft:item/armor_chestplate_gold",
+      "minecraft:item/armor_helmet_gold"
+    ]
+  ],
+  "60": [
+    [
+      "minecraft:item/armor_boots_diamond",
+      "minecraft:item/armor_leggings_diamond",
+      "minecraft:item/armor_chestplate_diamond",
+      "minecraft:item/armor_helmet_diamond"
+    ]
+  ],
+  "75": [
+    [
+      "minecraft:item/armor_boots_diamond",
+      "minecraft:item/armor_leggings_diamond",
+      "minecraft:item/armor_chestplate_steel",
+      "minecraft:item/armor_helmet_steel"
+    ],
+    [
+      "minecraft:item/armor_boots_steel",
+      "minecraft:item/armor_leggings_steel",
+      "minecraft:item/armor_chestplate_diamond",
+      "minecraft:item/armor_helmet_diamond"
+    ]
+  ],
+  "90": [
+    [
+      "minecraft:item/armor_boots_steel",
+      "minecraft:item/armor_leggings_steel",
+      "minecraft:item/armor_chestplate_steel",
+      "minecraft:item/armor_helmet_steel"
+    ]
+  ],
+  "100": [
+    [
+      "minecraft:item/armor_boots_steel",
+      "minecraft:item/armor_leggings_steel",
+      "minecraft:item/armor_chestplate_steel",
+      "minecraft:item/armor_helmet_steel"
+    ]
+  ]
+}

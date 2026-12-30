@@ -8,14 +8,15 @@ import deus.painscale.entity.mob_zombie_armored.MobPainScaleZombieArmored;
 import deus.painscale.gui.HudManager;
 import deus.painscale.gui.PainScaleOptions;
 import deus.painscale.item.PainScaleItems;
-import deus.painscale.mechanics.ArmorSets;
+import deus.painscale.mechanics.ArmorItemLookup;
+import deus.painscale.mechanics.ArmorSetCatalog;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.render.texture.stitcher.TextureRegistry;
 import net.minecraft.core.data.gamerule.GameRuleBoolean;
 import net.minecraft.core.data.gamerule.GameRules;
 import net.minecraft.core.data.registry.recipe.RecipeNamespace;
-import net.minecraft.core.net.command.CommandManager;
+import net.minecraft.core.item.IArmorItem;
 import net.minecraft.core.util.collection.NamespaceID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,7 @@ import turniplabs.halplibe.util.toml.Toml;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Random;
 
 
 public class PainScale implements ModInitializer, GameStartEntrypoint {
@@ -37,6 +39,7 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 	public static final RecipeNamespace PSDF = new RecipeNamespace();
 	private static boolean FlagIsCatalystPresent = false;
 	public static DifficultyConfig DIFFICULTY_CONFIG;
+	public static ArmorSetCatalog<IArmorItem> ARMOR_SETS;
 
 	public static GameRuleBoolean DYNAMIC_DIFFICULTY = null;
 	public static GameRuleBoolean MORE_HEARTS = null;
@@ -194,7 +197,8 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 
 	@Override
 	public void afterGameStart() {
-		ArmorSets.initialize();
+		Path armorConfigFile = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID + "_armor_sets.json");
+		ARMOR_SETS = new ArmorSetCatalog<>(armorConfigFile, ArmorItemLookup.create()::get, new Random());
 		new HudManager().onInitialize();
 	}
 }
