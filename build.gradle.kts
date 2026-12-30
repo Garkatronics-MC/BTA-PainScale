@@ -136,6 +136,8 @@ dependencies {
     implementation("org.lwjgl:lwjgl-opengl:$lwjglVersion")
     implementation("org.lwjgl:lwjgl-stb:$lwjglVersion")
 
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -146,6 +148,10 @@ java {
 
 tasks.compileJava {
     options.release.set(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.jar {
