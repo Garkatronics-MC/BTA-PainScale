@@ -3,7 +3,6 @@ package deus.painscale.mixin.mobs.mob_monster;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.nbt.tags.CompoundTag;
 import deus.painscale.PainScale;
-import deus.painscale.api.IPainScaleMob;
 import deus.painscale.api.IPainScaleMobMonster;
 import deus.painscale.api.IPainScalePlayer;
 import net.minecraft.core.entity.Entity;

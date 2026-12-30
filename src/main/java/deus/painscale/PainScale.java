@@ -9,10 +9,6 @@ import deus.painscale.gui.HudManager;
 import deus.painscale.gui.PainScaleOptions;
 import deus.painscale.item.PainScaleItems;
 import deus.painscale.mechanics.ArmorSets;
-import deus.painscale.newsystem.DifficultySystem;
-import deus.painscale.newsystem.Factor;
-import deus.painscale.newsystem.HierarchicalFactorManager;
-import deus.painscale.newsystem.Level;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.render.texture.stitcher.TextureRegistry;
@@ -158,8 +154,6 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 
 
 		LOGGER.info("PainScale initialized.");
-
-		DifficultySystem.initialize();
 /*
 
 

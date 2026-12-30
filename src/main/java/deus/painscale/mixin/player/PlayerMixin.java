@@ -3,8 +3,7 @@ package deus.painscale.mixin.player;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.nbt.tags.CompoundTag;
 import deus.painscale.api.IPainScalePlayer;
-import deus.painscale.newsystem.Level;
-import deus.painscale.newsystem.PlayerManager;
+import deus.painscale.newsystem.DifficultyProfile;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.player.Player;
@@ -29,7 +28,7 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 	@Unique int dayCountLastTick = -1; // Initialize to -1 to ensure first day is detected
 	@Unique private boolean killedBy = false;
 
-	@Unique private PlayerManager playerManager;
+	@Unique private DifficultyProfile difficultyProfile;
 
 	@Shadow(remap = false) public abstract void readAdditionalSaveData(@NotNull CompoundTag tag);
 	@Shadow public abstract void addAdditionalSaveData(@NotNull CompoundTag tag);
@@ -42,7 +41,12 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 
 	@Inject(method = "<init>", at = @At("TAIL"), remap = false)
 	public void init(World world, CallbackInfo ci) {
-		playerManager = new PlayerManager();
+		difficultyProfile = new DifficultyProfile(DIFFICULTY_CONFIG);
+	}
+
+	@Inject(method = "remove", at = @At("TAIL"), remap = false)
+	public void onRemove(CallbackInfo ci) {
+		difficultyProfile.dispose();
 	}
 
 
@@ -53,8 +57,8 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 
 
 	@Override
-	public PlayerManager ps$getManager() {
-		return playerManager;
+	public DifficultyProfile ps$getDifficultyProfile() {
+		return difficultyProfile;
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"), remap = false)
@@ -67,7 +71,7 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 			} else if (currentDayCount != dayCountLastTick) {
 				dayCountLastTick = currentDayCount;
 				survivedDayCount++;
-				playerManager.survival.addPoints(DIFFICULTY_CONFIG.pointsForDay());
+				difficultyProfile.onDaySurvived();
 				if (world.getGameRuleValue(DAY_SURVIVED_MESSAGE)) {
 					sendMessage("You have survived " + survivedDayCount + " days!");
 				}
@@ -77,7 +81,7 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 
 	@Inject(method = "attackTargetEntityWithCurrentItem", at = @At("TAIL"), remap = false)
 	public void addPointsOnAttackTargetEntityWithCurrentItem(Entity entity, CallbackInfo ci) {
-		playerManager.melee.addPoints(DIFFICULTY_CONFIG.pointsForMeleeHit());
+		difficultyProfile.onMeleeHit();
 	}
 
 	@Inject(method = "onDeath", at = @At("TAIL"), remap = false)
@@ -88,11 +92,6 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 	}
 
 
-	@Override
-	public Level ps$getDifficultyLevel() {
-
-		return playerManager.global.getLevel();
-	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"), remap = false)
 	public void modifiedAddAdditionalSaveData(CompoundTag tag, CallbackInfo ci) {
@@ -121,20 +120,6 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 		maxHealth = Math.max(tag.getInteger("PsDfMaxHealth"), 20);
 		survivedDayCount = tag.getInteger("PsDfSurvivedDayCount");
 
-		if (tag.containsKey("FactorMelee")) {
-			CompoundTag meleeTag = tag.getCompound("FactorMelee");
-			playerManager.melee.getLevel().loadFromCompound(meleeTag.getCompound("melee"));
-		}
-
-		if (tag.containsKey("FactorDistance")) {
-			CompoundTag distanceTag = tag.getCompound("FactorDistance");
-			playerManager.distance.getLevel().loadFromCompound(distanceTag.getCompound("distance"));
-		}
-
-		if (tag.containsKey("FactorSurvival")) {
-			CompoundTag survivalTag = tag.getCompound("FactorSurvival");
-			playerManager.survival.getLevel().loadFromCompound(survivalTag.getCompound("survival"));
-		}
 	}
 
 	@ModifyReturnValue(

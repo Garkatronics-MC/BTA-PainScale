@@ -1,13 +1,10 @@
 package deus.painscale.api;
 
-import deus.painscale.newsystem.Level;
-import deus.painscale.newsystem.PlayerManager;
+import deus.painscale.newsystem.DifficultyProfile;
 
 public interface IPainScalePlayer {
 
-	Level ps$getDifficultyLevel();
-
-	PlayerManager ps$getManager();
+	DifficultyProfile ps$getDifficultyProfile();
 
 	void ps$setMaxHealth(int value);
 	boolean ps$wasKilledByPlayer();

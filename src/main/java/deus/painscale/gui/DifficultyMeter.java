@@ -2,7 +2,6 @@ package deus.painscale.gui;
 
 import deus.painscale.PainScale;
 import deus.painscale.api.IPainScalePlayer;
-import deus.painscale.newsystem.Level;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.hud.HudIngame;
@@ -33,10 +32,10 @@ public class DifficultyMeter extends HudComponentMovable {
 		return PainScale.OPTIONS.get_show_level().value && mc.thePlayer != null;
 	}
 
-	private void renderBar(Minecraft mc, Gui gui, int x, int y, Level level, float partialTick) {
+	private void renderBar(Minecraft mc, Gui gui, int x, int y, int level, int points, float partialTick) {
 
 
-		String text = level.getLevel() + " : " + level.getPoints();
+		String text = level + " : " + points;
 		int textWidth = mc.font.stringWidth(text);
 		int textHeight = mc.font.getFont().fontHeight();
 		int textX = x + (width - textWidth) / 2;
@@ -57,7 +56,7 @@ public class DifficultyMeter extends HudComponentMovable {
 		long elapsed = currentTime - previousTime;
 
 		IPainScalePlayer player = (IPainScalePlayer) mc.thePlayer;
-		int difficulty = player.ps$getDifficultyLevel().getPoints();
+		int difficulty = player.ps$getDifficultyProfile().globalPoints();
 
 		if (difficulty != lastDifficulty) {
 			previousTime = System.currentTimeMillis();
@@ -72,7 +71,7 @@ public class DifficultyMeter extends HudComponentMovable {
 		int x = this.getLayout().getComponentX(this, xSizeScreen);
 		int y = this.getLayout().getComponentY(this, ySizeScreen);
 
-		renderBar(mc, gui, x + 2, y, player.ps$getDifficultyLevel(), partialTick);
+		renderBar(mc, gui, x + 2, y, player.ps$getDifficultyProfile().globalLevel(), player.ps$getDifficultyProfile().globalPoints(), partialTick);
 	}
 
 
@@ -81,7 +80,7 @@ public class DifficultyMeter extends HudComponentMovable {
 		Minecraft mc = Minecraft.getMinecraft();
 		int x = layout.getComponentX(this, xSizeScreen);
 		int y = layout.getComponentY(this, ySizeScreen);
-		renderBar(mc, gui, x, y, new Level(100,0,100,0), 0.0f);
+		renderBar(mc, gui, x, y, 1, 0, 0.0f);
 	}
 
 	private void setColor(Color color) {
