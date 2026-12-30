@@ -105,7 +105,7 @@ public class MobMonsterMixin extends MobPathfinder implements IPainScaleMobMonst
 	)
 	private boolean redirectAttackEntity(Entity instance, Entity attacker, int baseDamage, DamageType type) {
 		Entity e = (Entity) (Object) this;
-		if (PainScale.CFG.getBoolean("Enemies.scale_monster_strength")) {
+		if (PainScale.DIFFICULTY_CONFIG.scaleMonsterStrength()) {
 			float newDamage = (float)(this.attackStrength * attackPowerMultiplier);
 			return instance.hurt(attacker, (int) newDamage, type);
 		} else {
@@ -117,7 +117,7 @@ public class MobMonsterMixin extends MobPathfinder implements IPainScaleMobMonst
 		method = "getMaxHealth", at = @At("RETURN"), remap = false)
     private int modifyGetMaxHealth(int original) {
 		Entity e = (Entity) (Object) this;
-		if (PainScale.CFG.getBoolean("Enemies.scale_monster_health")) {
+		if (PainScale.DIFFICULTY_CONFIG.scaleMonsterHealth()) {
 			return (int) Math.max(Math.round(original * healthMultiplier), original);
 		} else {
 			return original;

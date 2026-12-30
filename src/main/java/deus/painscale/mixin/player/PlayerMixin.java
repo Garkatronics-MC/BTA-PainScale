@@ -67,7 +67,7 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 			} else if (currentDayCount != dayCountLastTick) {
 				dayCountLastTick = currentDayCount;
 				survivedDayCount++;
-				playerManager.survival.addPoints(20);
+				playerManager.survival.addPoints(DIFFICULTY_CONFIG.pointsForDay());
 				if (world.getGameRuleValue(DAY_SURVIVED_MESSAGE)) {
 					sendMessage("You have survived " + survivedDayCount + " days!");
 				}
@@ -77,8 +77,7 @@ public abstract class PlayerMixin extends Mob implements IPainScalePlayer {
 
 	@Inject(method = "attackTargetEntityWithCurrentItem", at = @At("TAIL"), remap = false)
 	public void addPointsOnAttackTargetEntityWithCurrentItem(Entity entity, CallbackInfo ci) {
-		playerManager.melee.addPoints(50);
-		System.out.println(playerManager.melee.getLevel());
+		playerManager.melee.addPoints(DIFFICULTY_CONFIG.pointsForMeleeHit());
 	}
 
 	@Inject(method = "onDeath", at = @At("TAIL"), remap = false)

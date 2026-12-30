@@ -24,13 +24,11 @@ public class MobMixin implements IPainScaleMob {
 	}
 
 
-	@Unique double dfPointsMultiplier = PainScale.CFG.getDouble("Points.points_per_level_multiplier_per_monster");
-
 	@Inject(method = "onDeath", at = @At("TAIL"), remap = false)
 	public void addPointsOnDeath(Entity entityKilledBy, CallbackInfo ci) {
 		if (entityKilledBy instanceof Player player) {
 			IPainScalePlayer p = (IPainScalePlayer) player;
-			int points = (int) Math.max(PainScale.CFG.getInt("Points.base_points_per_monster"), dfPointsMultiplier * p.ps$getDifficultyLevel().getLevel());
+			int points = PainScale.DIFFICULTY_CONFIG.pointsForMonsterKill(p.ps$getDifficultyLevel().getLevel());
 			p.ps$getDifficultyLevel().addPoints(points);
 		}
 	}

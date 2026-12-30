@@ -1,6 +1,8 @@
 package deus.painscale;
 
 import deus.painscale.api.IPainScaleSettings;
+import deus.painscale.config.ConfigMigrator;
+import deus.painscale.config.DifficultyConfig;
 import deus.painscale.entity.mob_skeleton_armored.MobSkeletonArmored;
 import deus.painscale.entity.mob_zombie_armored.MobPainScaleZombieArmored;
 import deus.painscale.gui.HudManager;
@@ -27,12 +29,7 @@ import turniplabs.halplibe.util.TomlConfigHandler;
 import turniplabs.halplibe.util.toml.Toml;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.time.Instant;
-import java.util.Date;
 
 
 public class PainScale implements ModInitializer, GameStartEntrypoint {
@@ -43,10 +40,7 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 	private static final Toml TOML = new Toml("Customize your pain :)");
 	public static final RecipeNamespace PSDF = new RecipeNamespace();
 	private static boolean FlagIsCatalystPresent = false;
-	public static double base_attack_multiplier_per_level = 0.0;
-	public static double base_health_multiplier_per_level = 0.0;
-	public static double start_attack_multiplier = 0.0;
-	public static double start_health_multiplier = 0.0;
+	public static DifficultyConfig DIFFICULTY_CONFIG;
 
 	public static GameRuleBoolean DYNAMIC_DIFFICULTY = null;
 	public static GameRuleBoolean MORE_HEARTS = null;
@@ -133,54 +127,23 @@ public class PainScale implements ModInitializer, GameStartEntrypoint {
 			Integer versionObj = PainScale.CFG.getInt("Config.version");
 			int version = (versionObj != null) ? versionObj : -1;
 
+			Path source = file.toPath();
+			Path backupDir = source.getParent().resolve("painscale_bk");
+			ConfigMigrator migrator = new ConfigMigrator(source, backupDir);
+
 			if (CONFIG_VERSION != version) {
 				LOGGER.warn("The configuration version is outdated (found {}, expected {}). Recreating config.", version, CONFIG_VERSION);
-
-				Path source = file.toPath();
-
-				LOGGER.info("Reading config file: {}", source);
-				Path backupDir = source.getParent().resolve("painscale_bk");
-				try {
-					if (!Files.exists(backupDir)) {
-						Files.createDirectories(backupDir);
-						LOGGER.info("Created backup directory: {}", backupDir.toAbsolutePath());
-					}
-				} catch (IOException dirEx) {
-					LOGGER.error("Failed to create backup directory: ", dirEx);
-				}
-
-				String backupName = "backup_v" + version + "_" + Date.from(Instant.now()).getTime() + ".cfg";
-				Path backupPath = backupDir.resolve(backupName);
-
-				try {
-					Files.move(source, backupPath, StandardCopyOption.REPLACE_EXISTING);
-					LOGGER.warn("Old configuration backed up at: {}", backupPath.getFileName());
-				} catch (IOException moveEx) {
-					LOGGER.error("Failed to back up old configuration: ", moveEx);
-				}
-
-				try {
-					if (Files.exists(source)) {
-						Files.delete(source);
-						LOGGER.info("Deleted old configuration.");
-					}
+				migrator.migrate(version, CONFIG_VERSION, () -> {
 					PainScale.CFG.setDefaults(TOML);
 					PainScale.CFG.create();
-					LOGGER.info("New configuration created successfully with default values.");
-				} catch (IOException ex) {
-					LOGGER.error("Failed to create a fresh configuration file: ", ex);
-				}
+				});
+				LOGGER.info("New configuration created successfully with default values.");
 			}
-
-
 		} catch (Exception e) {
 			LOGGER.error("Error while initializing PainScale configuration: ", e);
 		}
 
-		base_attack_multiplier_per_level = PainScale.CFG.getDouble("Enemies.attack_multiplier_per_level");
-		base_health_multiplier_per_level = PainScale.CFG.getDouble("Enemies.health_multiplier_per_level");
-		start_attack_multiplier = PainScale.CFG.getDouble("Enemies.base_attack_multiplier");
-		start_health_multiplier = PainScale.CFG.getDouble("Enemies.base_health_multiplier");
+		DIFFICULTY_CONFIG = DifficultyConfig.fromToml(PainScale.CFG);
 
 		setIsCatalystPresent(FabricLoader.getInstance().isModLoaded("catalyst-effects"));
 

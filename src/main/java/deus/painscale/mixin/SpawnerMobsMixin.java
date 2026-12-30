@@ -27,9 +27,6 @@ import static deus.painscale.PainScale.MP_NEARBY_PLAYER_AFFECTS;
 @Mixin(value = SpawnerMobs.class, remap = false)
 public class SpawnerMobsMixin implements IPainScaleSpawnerMobs {
 
-	@Unique
-	private static final int NEARBY_PLAYER_RADIUS = PainScale.CFG.getInt("Multiplayer.player_proximity_radius");
-
 	@Inject(
 		method = "performSpawning",
 		at = @At(
@@ -51,8 +48,8 @@ public class SpawnerMobsMixin implements IPainScaleSpawnerMobs {
 		if (mobToSpawn instanceof MobMonster) {
 			if (world.getGameRuleValue(MP_NEARBY_PLAYER_AFFECTS)) {
 				IPainScaleMobMonster mob = (IPainScaleMobMonster) mobToSpawn;
-				mob.ps$setAttackPowerMultiplier(Math.max(PainScale.start_attack_multiplier, PainScale.base_attack_multiplier_per_level * averagePlayerLevelNearby));
-				mob.ps$setHealthMultiplier(Math.max(PainScale.start_health_multiplier, PainScale.base_health_multiplier_per_level * averagePlayerLevelNearby));
+				mob.ps$setAttackPowerMultiplier(PainScale.DIFFICULTY_CONFIG.attackMultiplierFor(averagePlayerLevelNearby));
+				mob.ps$setHealthMultiplier(PainScale.DIFFICULTY_CONFIG.healthMultiplierFor(averagePlayerLevelNearby));
 				mob.ps$setDfLevel((int) averagePlayerLevelNearby);
 			}
 			// PainScaleMod.LOGGER.error(String.valueOf(mob.ps$getAttackPower()));
@@ -79,7 +76,8 @@ public class SpawnerMobsMixin implements IPainScaleSpawnerMobs {
 				double dz = player.z - other.z;
 				double distanceSquared = dx * dx + dz * dz;
 
-				if (distanceSquared <= NEARBY_PLAYER_RADIUS * NEARBY_PLAYER_RADIUS) {
+				double radius = PainScale.DIFFICULTY_CONFIG.playerProximityRadius();
+				if (distanceSquared <= radius * radius) {
 					countedPlayers.add(player);
 					countedPlayers.add(other);
 				}
